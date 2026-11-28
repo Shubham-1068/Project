@@ -1,7 +1,10 @@
 import logging
+import math
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 
 import requests
 from django.core.cache import cache
@@ -9,11 +12,32 @@ from django.core.cache import cache
 from trips.errors import UpstreamError
 
 logger = logging.getLogger(__name__)
+open_meteo_request_gate = threading.Semaphore(1)
 
 
 class WeatherClient:
     endpoint = "https://api.open-meteo.com/v1/forecast"
     retryable_statuses = (429, 500, 502, 503, 504)
+    max_retry_after_wait_seconds = 5
+
+    @staticmethod
+    def _retry_after_seconds(response):
+        value = response.headers.get("Retry-After")
+        if not value:
+            return None
+        try:
+            return max(0, float(value))
+        except ValueError:
+            try:
+                retry_at = parsedate_to_datetime(value)
+            except (TypeError, ValueError, OverflowError):
+                return None
+            if retry_at.tzinfo is None:
+                retry_at = retry_at.replace(tzinfo=timezone.utc)
+            return max(
+                0,
+                (retry_at - datetime.now(timezone.utc)).total_seconds(),
+            )
 
     def fetch_locations(
         self, locations: list[tuple[float, float]], namespace: str, forecast_days: int
@@ -44,9 +68,10 @@ class WeatherClient:
             }
             for attempt in range(3):
                 try:
-                    response = requests.get(
-                        self.endpoint, params=params, timeout=(5, 20)
-                    )
+                    with open_meteo_request_gate:
+                        response = requests.get(
+                            self.endpoint, params=params, timeout=(5, 20)
+                        )
                 except requests.RequestException as exc:
                     if attempt == 2:
                         logger.warning(
@@ -58,6 +83,28 @@ class WeatherClient:
                         ) from exc
                     time.sleep(0.5 * (2**attempt))
                     continue
+                if response.status_code == 429:
+                    retry_after = self._retry_after_seconds(response)
+                    if (
+                        retry_after is not None
+                        and retry_after > self.max_retry_after_wait_seconds
+                    ):
+                        retry_seconds = math.ceil(retry_after)
+                        logger.warning(
+                            "Open-Meteo rate limit requested a %s-second retry delay.",
+                            retry_seconds,
+                        )
+                        raise UpstreamError(
+                            "Open-Meteo rate limit reached (HTTP 429). "
+                            f"Try again in {retry_seconds} seconds."
+                        )
+                    if attempt < 2:
+                        time.sleep(max(retry_after or 0, 0.5 * (2**attempt)))
+                        continue
+                    logger.warning("Open-Meteo returned HTTP 429 after retries.")
+                    raise UpstreamError(
+                        "Open-Meteo rate limit reached (HTTP 429). Please try again shortly."
+                    )
                 if response.status_code in self.retryable_statuses:
                     if attempt < 2:
                         time.sleep(0.5 * (2**attempt))
@@ -132,7 +179,7 @@ class WeatherClient:
             if misses:
                 uncached_chunks.append(misses)
 
-        with ThreadPoolExecutor(max_workers=4) as executor:
+        with ThreadPoolExecutor(max_workers=1) as executor:
             for result in executor.map(fetch_chunk, uncached_chunks):
                 process(result)
         return all_data
