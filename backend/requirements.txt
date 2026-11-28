@@ -1,0 +1,14 @@
+Django==5.2.6
+djangorestframework==3.16.1
+django-cors-headers==4.9.0
+gunicorn==23.0.0
+whitenoise==6.11.0
+dj-database-url==3.0.1
+python-dotenv==1.1.1
+psycopg[binary]==3.2.10
+requests==2.32.5
+shapely==2.1.2
+pytest==8.4.2
+pytest-django==4.11.1
+requests-mock==1.12.1
+ruff==0.12.12
