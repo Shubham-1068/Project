@@ -91,6 +91,23 @@ The Vite app runs at `http://localhost:5173`. Set `VITE_API_BASE_URL` in `fronte
 
 The analysis request includes `origin`, `destination`, timezone-aware `departure`, `load_lb`, and `interval_mi` (`10`, `25`, or `50`). The heatmap contains hourly frames `h0` through `h48` and is held in memory by the frontend while the slider is used.
 
+## Deploy
+
+The repository includes a Render Blueprint at `render.yaml` and a Vercel SPA rewrite at `frontend/vercel.json`.
+
+1. Push the project to a GitHub repository.
+2. Create a Vercel project from that repository and set its **Root Directory** to `frontend`. Use the Vite preset, `npm run build`, and `dist` as the output directory. Deploy once to get the production site URL.
+3. In Render, create a Blueprint from the repository and choose the free plan for `roadbrief-api`. The Blueprint builds the Django service, collects static files, runs migrations, and checks `/api/health`.
+4. In the Render service environment, set:
+   - `MAPBOX_TOKEN` to a server-side Mapbox token. Keep it on Render; it is not needed in Vercel.
+   - `CORS_ALLOWED_ORIGINS` to the Vercel production origin, for example `https://your-project.vercel.app` (no path or trailing slash). Multiple origins can be comma-separated.
+   - `DATABASE_URL` to a PostgreSQL connection string if trip briefs need to persist across restarts. It can be left unset for a temporary demo; the service falls back to SQLite.
+5. Copy the Render service URL and set `VITE_API_BASE_URL` in Vercel to that URL, with no trailing slash. Redeploy the Vercel project.
+
+The Blueprint generates `SECRET_KEY` and sets `DEBUG=False`. Render supplies `RENDER_EXTERNAL_HOSTNAME`, which the Django settings add to `ALLOWED_HOSTS`; add any custom API hostname there as well. If you use a custom Vercel domain, add its origin to `CORS_ALLOWED_ORIGINS`.
+
+Render free web services have an ephemeral filesystem and spin down after inactivity. SQLite trip snapshots can disappear after a restart or spin-down, so use an external PostgreSQL service for persistent trip briefs. Render's free Postgres databases expire after 30 days. Free web services can also take about a minute to wake after idle time.
+
 ## Known limitations
 
 - Mapbox driving times are car-based estimates, not truck-specific travel times.

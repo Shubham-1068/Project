@@ -37,7 +37,9 @@ function colorAtWeatherIntensity(value: number): string {
 }
 
 function weatherIntensityExpression(hour: number): maplibregl.ExpressionSpecification {
-  const normalized = (name: string, max: number): unknown[] => ["interpolate", ["linear"], ["get", `${name}${hour}`], 0, 0, max, 1];
+  const normalized = (name: string, max: number): maplibregl.ExpressionSpecification => [
+    "interpolate", ["linear"], ["get", `${name}${hour}`], 0, 0, max, 1,
+  ];
   return ["max", normalized("w", 55), normalized("r", 1), normalized("s", 3)] as maplibregl.ExpressionSpecification;
 }
 
