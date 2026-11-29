@@ -7,8 +7,7 @@ import { formatTimeUtc } from "../lib/helpers";
 import { RISK_LEVELS, RISK_THRESHOLDS, riskLabel } from "../lib/risk";
 import { TripForm } from "./TripForm";
 
-export function RoadBriefHome() {
-  const navigate = useNavigate();
+export function RoadBriefHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -20,6 +19,39 @@ export function RoadBriefHome() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
 
+  return (
+    <header className="brickwise-header">
+            <Link className="brickwise-brand" to="/" aria-label="RoadBrief home"><img className="brickwise-mark" src="/roadbrief-logo.svg" alt="" aria-hidden="true" /><span className="brickwise-brand-name">ROADBRIEF<small>TRUCK NAVIGATION &amp; ROUTING</small></span></Link>
+            <nav className="brickwise-nav brickwise-desktop-nav" aria-label="Main navigation">
+              <NavLink className={({ isActive }) => isActive ? "is-current" : ""} to="/" end>Home</NavLink>
+              <NavLink className={({ isActive }) => isActive ? "is-current" : ""} to="/plan">Route planner</NavLink>
+              <NavLink className={({ isActive }) => isActive ? "is-current" : ""} to="/docs">Docs</NavLink>
+            </nav>
+            <div className="planner-header home-workspace-nav">
+              <button
+                className="nav-toggle"
+                type="button"
+                aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="roadbrief-mobile-nav"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+              >
+                {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+              </button>
+              <nav id="roadbrief-mobile-nav" className={`workspace-menu${mobileMenuOpen ? " open" : ""}`} aria-label="Workspace navigation">
+                <div className="app-menu-links">
+                  <NavLink className="app-menu-item" to="/" end onClick={() => setMobileMenuOpen(false)}><Home className="app-menu-icon" size={15} strokeWidth={1.75} aria-hidden="true" /><span>Home</span></NavLink>
+                  <NavLink className="app-menu-item" to="/plan" onClick={() => setMobileMenuOpen(false)}><RouteIcon className="app-menu-icon" size={15} strokeWidth={1.75} aria-hidden="true" /><span>Route planner</span></NavLink>
+                  <NavLink className="app-menu-item" to="/docs" onClick={() => setMobileMenuOpen(false)}><HelpCircle className="app-menu-icon" size={15} strokeWidth={1.75} aria-hidden="true" /><span>Docs</span></NavLink>
+                </div>
+              </nav>
+            </div>
+    </header>
+  );
+}
+
+export function RoadBriefHome() {
+  const navigate = useNavigate();
   const mapZoom = 7;
   const tileScale = 2 ** mapZoom;
   const centerX = Math.floor(((-86.15 + 180) / 360) * tileScale);
@@ -40,28 +72,7 @@ export function RoadBriefHome() {
     <section className="page active" id="page-home">
       <div className="wrap brickwise-wrap">
         <div className="brickwise-frame">
-          <header className="brickwise-header">
-            <Link className="brickwise-brand" to="/" aria-label="RoadBrief home"><img className="brickwise-mark" src="/roadbrief-logo.svg" alt="" aria-hidden="true" /><span className="brickwise-brand-name">ROADBRIEF<small>TRUCK NAVIGATION &amp; ROUTING</small></span></Link>
-            <div className="planner-header home-workspace-nav">
-              <button
-                className="nav-toggle"
-                type="button"
-                aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
-                aria-expanded={mobileMenuOpen}
-                aria-controls="home-mobile-nav"
-                onClick={() => setMobileMenuOpen((open) => !open)}
-              >
-                {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-              </button>
-              <nav id="home-mobile-nav" className={`workspace-menu${mobileMenuOpen ? " open" : ""}`} aria-label="Workspace navigation">
-                <div className="app-menu-links">
-                  <NavLink className="app-menu-item" to="/" end onClick={() => setMobileMenuOpen(false)}><Home className="app-menu-icon" size={15} strokeWidth={1.75} aria-hidden="true" /><span>Home</span></NavLink>
-                  <NavLink className="app-menu-item" to="/plan" onClick={() => setMobileMenuOpen(false)}><RouteIcon className="app-menu-icon" size={15} strokeWidth={1.75} aria-hidden="true" /><span>Route planner</span></NavLink>
-                  <NavLink className="app-menu-item" to="/docs" onClick={() => setMobileMenuOpen(false)}><HelpCircle className="app-menu-icon" size={15} strokeWidth={1.75} aria-hidden="true" /><span>Docs</span></NavLink>
-                </div>
-              </nav>
-            </div>
-          </header>
+          <RoadBriefHeader />
 
           <section className="brickwise-hero" id="home">
             <div className="brickwise-map-image" aria-hidden="true">
@@ -123,7 +134,7 @@ export function RoadBriefHome() {
         </div>
         <footer className="brickwise-footer" id="contact">
           <div className="brickwise-footer-brand"><img className="brickwise-mark" src="/roadbrief-logo.svg" alt="" aria-hidden="true" /><span><b>ROADBRIEF</b><small>TRUCK NAVIGATION &amp; ROUTING</small></span></div>
-          <p>Compare routes with forecast conditions along the way. Forecasts are estimates; confirm official conditions before dispatch.</p>
+          <p>Compare routes with forecast conditions along the way. Forecasts are estimates, confirm official conditions before dispatch.</p>
           <nav aria-label="Footer navigation"><Link to="/plan">Route planner</Link><Link to="/docs">Docs</Link></nav>
           <small className="brickwise-copyright">© 2026 RoadBrief</small>
         </footer>
@@ -240,6 +251,7 @@ export function CheckpointsPage() {
 export function DocumentationPage() {
   return (
     <section className="page active docs-page" id="page-docs">
+      <RoadBriefHeader />
       <div className="wrap docs-wrap">
         <div className="docs-heading">
           <div><p className="crumb">RoadBrief documentation</p><h1>Plan with weather in view.</h1><p>How to compare routes, read forecast risk, and prepare a clear trip handoff.</p></div>

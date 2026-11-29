@@ -31,6 +31,8 @@
 }
 
 /* ---------- /plan: compact floating workspace menu ---------- */
+.home-workspace-nav { display: none; }
+
 @media (max-width: 700px) {
   #page-plan .routebox {
     display: block;
@@ -84,6 +86,8 @@
     height: 42px;
     justify-self: end;
   }
+
+  #page-home .brickwise-header > .brickwise-desktop-nav { display: none; }
 
   .home-workspace-nav .nav-toggle {
     display: grid;
@@ -306,6 +310,8 @@
     box-shadow: 0 18px 42px rgba(23, 36, 43, .2), 0 2px 8px rgba(23, 36, 43, .06);
   }
 
+  .top.home-header:not(.landing-header) .desktop-workspace-links { display: none; }
+
   .top.home-header:not(.landing-header) .home-nav.open {
     display: grid;
     grid-template-columns: 1fr;
@@ -345,8 +351,8 @@
 }
 
 @media (min-width: 701px) {
-  .top.home-header:not(.landing-header) .home-nav .app-menu-links { display: flex; gap: 4px; }
-  .top.home-header:not(.landing-header) .home-nav .app-menu-icon { display: none; }
+  .top.home-header:not(.landing-header) .desktop-workspace-links { display: flex; gap: 4px; }
+  .top.home-header:not(.landing-header) .mobile-workspace-links { display: none; }
 }
 
 /* Keep the driver handoff illustration filling its feature card at every size. */

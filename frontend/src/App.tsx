@@ -373,7 +373,10 @@ function SiteHeader({ plannerPage, homePage }: { plannerPage: boolean; homePage:
     >
       {plannerPage ? <>
         <div className="app-menu-links">{menuLinks}</div>
-      </> : homePage ? links : <div className="app-menu-links">{menuLinks}</div>}
+      </> : homePage ? links : <>
+        <div className="desktop-workspace-links">{links}</div>
+        <div className="app-menu-links mobile-workspace-links">{menuLinks}</div>
+      </>}
     </nav>
   </header>;
 }
@@ -382,6 +385,7 @@ function AppShell() {
   const location = useLocation();
   const plannerPage = location.pathname === "/plan" || location.pathname.startsWith("/trip/");
   const homePage = location.pathname === "/";
+  const docsPage = location.pathname === "/docs";
 
   useEffect(() => {
     delete document.body.dataset.theme;
@@ -389,7 +393,7 @@ function AppShell() {
   }, []);
 
   return <div className="shell">
-    <SiteHeader plannerPage={plannerPage} homePage={homePage} />
+    {!docsPage && <SiteHeader plannerPage={plannerPage} homePage={homePage} />}
     <main>
       <Routes>
         <Route path="/" element={<RoadBriefHome />} />
