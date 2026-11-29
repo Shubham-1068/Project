@@ -539,6 +539,12 @@
   gap: 10px;
 }
 
+.planner-title-home {
+  display: block;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
 .planner-title img {
   display: block;
   width: 38px;

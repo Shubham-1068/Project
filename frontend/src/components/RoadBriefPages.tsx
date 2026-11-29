@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, NavLink, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ArrowRight, ChevronRight, HelpCircle, Home, Menu, Route as RouteIcon, TrendingUp, X } from "lucide-react";
 import { fetchTrip } from "../api/client";
 import { formatTimeUtc } from "../lib/helpers";
 import { RISK_LEVELS, RISK_THRESHOLDS, riskLabel } from "../lib/risk";
@@ -7,6 +9,17 @@ import { TripForm } from "./TripForm";
 
 export function RoadBriefHome() {
   const navigate = useNavigate();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
+
   const mapZoom = 7;
   const tileScale = 2 ** mapZoom;
   const centerX = Math.floor(((-86.15 + 180) / 360) * tileScale);
@@ -29,11 +42,25 @@ export function RoadBriefHome() {
         <div className="brickwise-frame">
           <header className="brickwise-header">
             <Link className="brickwise-brand" to="/" aria-label="RoadBrief home"><img className="brickwise-mark" src="/roadbrief-logo.svg" alt="" aria-hidden="true" /><span className="brickwise-brand-name">ROADBRIEF<small>TRUCK NAVIGATION &amp; ROUTING</small></span></Link>
-            <nav className="brickwise-nav" aria-label="Main navigation">
-              <a className="is-current" href="#home">Home</a>
-              <Link to="/plan">Route planner</Link>
-              <Link to="/docs">Docs</Link>
-            </nav>
+            <div className="planner-header home-workspace-nav">
+              <button
+                className="nav-toggle"
+                type="button"
+                aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="home-mobile-nav"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+              >
+                {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+              </button>
+              <nav id="home-mobile-nav" className={`workspace-menu${mobileMenuOpen ? " open" : ""}`} aria-label="Workspace navigation">
+                <div className="app-menu-links">
+                  <NavLink className="app-menu-item" to="/" end onClick={() => setMobileMenuOpen(false)}><Home className="app-menu-icon" size={15} strokeWidth={1.75} aria-hidden="true" /><span>Home</span></NavLink>
+                  <NavLink className="app-menu-item" to="/plan" onClick={() => setMobileMenuOpen(false)}><RouteIcon className="app-menu-icon" size={15} strokeWidth={1.75} aria-hidden="true" /><span>Route planner</span></NavLink>
+                  <NavLink className="app-menu-item" to="/docs" onClick={() => setMobileMenuOpen(false)}><HelpCircle className="app-menu-icon" size={15} strokeWidth={1.75} aria-hidden="true" /><span>Docs</span></NavLink>
+                </div>
+              </nav>
+            </div>
           </header>
 
           <section className="brickwise-hero" id="home">
@@ -69,7 +96,7 @@ export function RoadBriefHome() {
               <p className="brickwise-section-kicker">A clearer trip, from start to finish</p>
               <h2>Know what lies ahead before you hit the road.</h2>
               <p>Compare route options with weather at estimated arrival times. Share a concise handoff with drivers and dispatch.</p>
-              <Link to="/plan" className="brickwise-dark-button">Open route planner <span>&#8250;</span></Link>
+              <Link to="/plan" className="brickwise-dark-button">Open route planner <ChevronRight size={15} aria-hidden="true" /></Link>
             </div>
             <div className="brickwise-benefits">
               <article className="brickwise-benefit">
@@ -83,12 +110,12 @@ export function RoadBriefHome() {
                 <p>See wind, rain, and snow estimates at route checkpoints.</p>
               </article>
               <article className="brickwise-benefit brickwise-invest">
-                <div className="brickwise-growth"><span>&#8599; 3 routes</span><i /></div>
+                <div className="brickwise-growth"><span><TrendingUp size={12} aria-hidden="true" /> 3 routes</span><i /></div>
                 <h3>Check the corridor</h3>
                 <p>Compare checkpoint conditions along the full trip.</p>
               </article>
               <article className="brickwise-benefit brickwise-mini-property">
-                <div className="brickwise-handoff-art" aria-hidden="true"><span>DRIVER HANDOFF</span><b>Chicago, IL <i>&#8594;</i> Nashville, TN</b></div>
+                <div className="brickwise-handoff-art" aria-hidden="true"><span>DRIVER HANDOFF</span><b>Chicago, IL <ArrowRight size={14} aria-hidden="true" /> Nashville, TN</b></div>
                 <div><strong>One clear trip brief</strong><small>Route, ETA, checkpoints, and alerts</small></div>
               </article>
             </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { ArrowUpDown, Minus, Plus } from "lucide-react";
 import { geocode } from "../api/client";
 import type { Point } from "../types";
 
@@ -141,7 +142,7 @@ export function TripForm({ onSubmit, loading, buttonText }: Props) {
     <div className="form-grid">
       <LocationField label="Pickup / origin" value={originLabel} selected={origin} onValue={setOriginLabel} onPick={setOrigin} onBlur={() => touch("origin")} error={showError("origin") ? errors.origin : ""} />
       <div className="field location-field">
-        <div className="swap"><label>Delivery / destination</label><button type="button" onClick={swapLocations}>⇅ Swap</button></div>
+        <div className="swap"><label>Delivery / destination</label><button type="button" onClick={swapLocations}><ArrowUpDown size={13} aria-hidden="true" /> Swap</button></div>
         <LocationField label="" inputLabel="Delivery / destination" value={destinationLabel} selected={destination} onValue={setDestinationLabel} onPick={setDestination} onBlur={() => touch("destination")} error={showError("destination") ? errors.destination : ""} />
       </div>
       <div className="row">
@@ -149,7 +150,7 @@ export function TripForm({ onSubmit, loading, buttonText }: Props) {
         <div className="field"><label>Load weight</label><span className="unit-input"><input aria-label="Load weight in pounds" type="number" min="0" step="any" required value={loadLb} onBlur={() => touch("load")} onChange={(event) => setLoadLb(event.target.value)} /><span>lb</span></span>{showError("load") && errors.load && <small className="field-error">{errors.load}</small>}</div>
       </div>
     </div>
-    <button className="advance" type="button" aria-expanded={advancedOpen} onClick={() => setAdvancedOpen((open) => !open)}>{advancedOpen ? "−" : "＋"} Route preferences</button>
+    <button className="advance" type="button" aria-expanded={advancedOpen} onClick={() => setAdvancedOpen((open) => !open)}>{advancedOpen ? <Minus size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />} Route preferences</button>
     <div className={`advanced${advancedOpen ? " open" : ""}`}>
       <fieldset className="interval-field"><legend>Weather checks</legend><div className="segmented">{[10, 25, 50].map((miles) => <button type="button" key={miles} aria-pressed={interval === miles} className={interval === miles ? "active" : ""} onClick={() => setInterval(miles)}>{miles} mi</button>)}</div></fieldset>
       <details className="recent-trips">

@@ -1,0 +1,724 @@
+/* Mobile-only refinements for the planner layout and the two hamburger menus.
+   Desktop rules are intentionally untouched: everything below is inside a
+   max-width media query, so large screens keep the existing format. */
+
+@keyframes rb-mobile-panel-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rb-mobile-nav-item-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ---------- /plan: plan the trip before showing the map ---------- */
+@media (max-width: 820px) {
+  #page-plan .left > .form {
+    order: 0;
+    animation: rb-mobile-panel-in .38s cubic-bezier(.2, .7, .25, 1) both;
+  }
+
+  #page-plan .grid > .map:not(.fullscreen) {
+    order: 1;
+    animation: rb-mobile-panel-in .42s .06s cubic-bezier(.2, .7, .25, 1) both;
+  }
+
+  #page-plan .left > .routebox {
+    order: 2;
+    animation: rb-mobile-panel-in .4s .12s cubic-bezier(.2, .7, .25, 1) both;
+  }
+}
+
+/* ---------- /plan: compact floating workspace menu ---------- */
+@media (max-width: 700px) {
+  #page-plan .routebox {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex: 0 0 auto;
+    align-self: stretch;
+    padding: 10px;
+    overflow: visible;
+    border: 1px solid #dce3e8;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(23, 36, 43, .08);
+  }
+
+  #page-plan .routebox > .card-title {
+    margin-bottom: 8px;
+  }
+
+  #page-plan .route-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #page-plan .route,
+  #page-plan .route.selected {
+    padding: 8px 8px 8px 12px;
+  }
+
+  #page-plan .route-meta {
+    gap: 4px 8px;
+    margin: 6px 0;
+  }
+
+  #page-plan .route-footer {
+    margin-top: 5px;
+  }
+
+  #page-plan .route-reason {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .home-workspace-nav {
+    position: relative;
+    z-index: 40;
+    display: block;
+    width: 42px;
+    height: 42px;
+    justify-self: end;
+  }
+
+  .home-workspace-nav .nav-toggle {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid #dfe2e9;
+    border-radius: 12px;
+    color: #243b33;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .home-workspace-nav .workspace-menu {
+    position: absolute;
+    padding: 6px;
+  }
+
+  .home-workspace-nav .workspace-menu .app-menu-item {
+    min-height: 40px;
+    padding: 10px 12px;
+    font: 500 13px/1.25 "Segoe UI", Arial, sans-serif;
+  }
+
+  .home-workspace-nav .workspace-menu .app-menu-item.active {
+    font-weight: 700;
+  }
+
+  #page-plan .routebox-empty {
+    display: none;
+  }
+
+  .planner-header .nav-toggle {
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(23, 36, 43, .16);
+  }
+
+  .planner-header .nav-toggle[aria-expanded="true"] {
+    border-color: #b9c6c1;
+    background: #fff;
+    box-shadow: 0 9px 24px rgba(23, 36, 43, .24);
+  }
+
+  .planner-header .workspace-menu {
+    padding: 9px;
+    border-radius: 14px;
+    box-shadow: 0 18px 42px rgba(23, 36, 43, .2), 0 2px 8px rgba(23, 36, 43, .06);
+  }
+
+  .planner-header .workspace-menu.open .app-menu-item {
+    animation: rb-mobile-nav-item-in .24s cubic-bezier(.2, .7, .25, 1) both;
+  }
+
+  .planner-header .workspace-menu.open .app-menu-item:nth-child(2) { animation-delay: .04s; }
+  .planner-header .workspace-menu.open .app-menu-item:nth-child(3) { animation-delay: .08s; }
+
+  .planner-header .app-menu-item {
+    position: relative;
+    min-height: 34px;
+  }
+
+  .planner-header .app-menu-item.active {
+    color: #1d5b47;
+    background: #edf5f1;
+    font-weight: 700;
+  }
+
+  /* The generic .top .workspace-menu a.active rule is more specific; make
+     the planner's current destination use the same green highlight as Home. */
+  .top.planner-header .workspace-menu .app-menu-item.active {
+    color: #1d5b47;
+    background: #edf5f1;
+    font-weight: 700;
+  }
+
+  .planner-header .app-menu-item {
+    gap: 9px;
+    padding: 4px 7px;
+    font: 400 12px/1.25 "Segoe UI", Arial, sans-serif;
+  }
+
+  .planner-header .app-menu-item.active::before {
+    position: absolute;
+    top: 7px;
+    bottom: 7px;
+    left: 0;
+    width: 3px;
+    border-radius: 3px;
+    background: #287553;
+    content: "";
+  }
+}
+
+/* ---------- Home: match the planner's compact mobile navigation ---------- */
+@media (max-width: 640px) {
+  .brickwise-nav-toggle {
+    border-color: #dfe2e9;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(23, 36, 43, .16);
+    transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .18s ease, transform .18s ease;
+  }
+
+  .brickwise-nav-toggle[aria-expanded="true"] {
+    border-color: #b9c6c1;
+    color: #17191c;
+    background: #fff;
+    box-shadow: 0 9px 24px rgba(23, 36, 43, .24);
+  }
+
+  .brickwise-nav-toggle svg {
+    transition: transform .18s cubic-bezier(.2, .7, .25, 1);
+  }
+
+  .brickwise-nav-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+  .brickwise-nav.open {
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    width: min(225px, calc(100vw - 28px));
+    min-height: 0;
+    gap: 1px;
+    padding: 9px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 1px solid #e5e6ed;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 18px 42px rgba(23, 36, 43, .2), 0 2px 8px rgba(23, 36, 43, .06);
+    transform-origin: top right;
+  }
+
+  .brickwise-nav.open a {
+    position: relative;
+    min-height: 34px;
+    align-items: center;
+    padding: 4px 7px;
+    gap: 9px;
+    border-radius: 6px;
+    color: #3d4047;
+    font: 400 12px/1.25 "Segoe UI", Arial, sans-serif;
+    animation: rb-mobile-nav-item-in .24s cubic-bezier(.2, .7, .25, 1) both;
+  }
+
+  .brickwise-nav.open a:nth-child(2) { animation-delay: .04s; }
+  .brickwise-nav.open a:nth-child(3) { animation-delay: .08s; }
+
+  .brickwise-nav.open a:hover,
+  .brickwise-nav.open a.is-current {
+    color: #1d5b47;
+    background: #edf5f1;
+    font-weight: 650;
+  }
+
+  .brickwise-nav.open a:hover { padding-left: 10px; }
+
+  .brickwise-nav.open .app-menu-icon {
+    flex: 0 0 15px;
+    color: #687078;
+    transition: color .16s ease, transform .18s ease;
+  }
+
+  .brickwise-nav.open a:hover .app-menu-icon,
+  .brickwise-nav.open a.is-current .app-menu-icon {
+    color: #1d5b47;
+  }
+
+  .brickwise-nav.open a:hover .app-menu-icon { transform: scale(1.1); }
+
+  .brickwise-nav.open a.is-current::before {
+    position: absolute;
+    top: 7px;
+    bottom: 7px;
+    left: 0;
+    width: 3px;
+    border-radius: 3px;
+    background: #287553;
+    content: "";
+  }
+
+  .brickwise-nav.open a.is-current::after { display: none; }
+}
+
+/* ---------- Docs and other non-planner pages using the site header ---------- */
+@media (max-width: 700px) {
+  .top.home-header:not(.landing-header) {
+    position: sticky;
+    grid-template-rows: 1fr;
+    min-height: 64px;
+    overflow: visible;
+  }
+
+  .top.home-header:not(.landing-header) .nav-toggle {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    box-shadow: 0 5px 16px rgba(23, 36, 43, .14);
+  }
+
+  .top.home-header:not(.landing-header) .nav-toggle[aria-expanded="true"] {
+    border-color: #b9c6c1;
+    background: #edf5f1;
+  }
+
+  .top.home-header:not(.landing-header) .home-nav {
+    position: absolute;
+    z-index: 90;
+    top: calc(100% + 8px);
+    right: 14px;
+    left: auto;
+    display: none;
+    width: min(225px, calc(100vw - 28px));
+    height: auto;
+    margin: 0;
+    padding: 6px;
+    overflow: visible;
+    border: 1px solid #e5e6ed;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 18px 42px rgba(23, 36, 43, .2), 0 2px 8px rgba(23, 36, 43, .06);
+  }
+
+  .top.home-header:not(.landing-header) .home-nav.open {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+
+  .top.home-header:not(.landing-header) .home-nav .app-menu-item {
+    min-height: 40px;
+    gap: 9px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    color: #3d4047;
+    font: 500 13px/1.25 "Segoe UI", Arial, sans-serif;
+  }
+
+  .top.home-header:not(.landing-header) .home-nav .app-menu-item.active {
+    position: relative;
+    color: #1d5b47;
+    background: #edf5f1;
+    font-weight: 700;
+  }
+
+  .top.home-header:not(.landing-header) .home-nav .app-menu-item.active::before {
+    position: absolute;
+    top: 7px;
+    bottom: 7px;
+    left: 0;
+    width: 3px;
+    border-radius: 3px;
+    background: #287553;
+    content: "";
+  }
+
+  .top.home-header:not(.landing-header) .home-nav .app-menu-item.active::after { display: none; }
+  .top.home-header:not(.landing-header) .home-nav .app-menu-links { display: grid; gap: 1px; }
+  .top.home-header:not(.landing-header) .home-nav .app-menu-icon { flex: 0 0 15px; }
+}
+
+@media (min-width: 701px) {
+  .top.home-header:not(.landing-header) .home-nav .app-menu-links { display: flex; gap: 4px; }
+  .top.home-header:not(.landing-header) .home-nav .app-menu-icon { display: none; }
+}
+
+/* Keep the driver handoff illustration filling its feature card at every size. */
+#page-home .brickwise-mini-property > .brickwise-handoff-art {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+#page-home .brickwise-mini-property > div:last-child {
+  z-index: 1;
+}
+
+#page-home .brickwise-handoff-art b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.35;
+}
+
+@media (max-width: 600px) {
+  #page-home .brickwise-mini-property > .brickwise-handoff-art {
+    padding: 16px 16px 72px;
+  }
+
+  #page-home .brickwise-handoff-art b {
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+}
+
+
+
+/* ---------- Map-local fullscreen entry point on phones ---------- */
+@media (max-width: 700px) {
+  #page-plan .planner-head .head-actions .fullscreen-header-trigger {
+    display: none !important;
+  }
+
+  #page-plan .map:not(.fullscreen) .map-fullscreen-trigger {
+    position: absolute;
+    z-index: 30;
+    top: calc(8px + env(safe-area-inset-top));
+    right: calc(8px + env(safe-area-inset-right));
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d9dfdb;
+    border-radius: 13px;
+    color: #243b33;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 5px 16px rgba(23, 36, 43, .2);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: background-color .16s ease, transform .16s ease;
+  }
+
+  /* The legacy map SVG rule also matches Lucide and MapLibre control icons.
+     Keep UI icons at their intended size inside the map buttons. */
+  .map .map-fullscreen-trigger svg,
+  .map .fullscreen-exit svg {
+    position: static !important;
+    inset: auto !important;
+    width: 16px !important;
+    height: 16px !important;
+    flex: 0 0 16px;
+  }
+
+  .map .maplibregl-ctrl svg {
+    position: static !important;
+    inset: auto !important;
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  #page-plan .map:not(.fullscreen) .map-fullscreen-trigger:hover {
+    background: #fff;
+    transform: translateY(-1px);
+  }
+
+  #page-plan .map:not(.fullscreen) .map-fullscreen-trigger:focus-visible {
+    outline: 2px solid #287553;
+    outline-offset: 2px;
+  }
+
+  #page-plan .map:not(.fullscreen):has(.map-fullscreen-trigger) .maptools {
+    top: calc(48px + env(safe-area-inset-top));
+  }
+
+  #page-plan .map:not(.fullscreen) .maphead {
+    right: auto;
+    width: fit-content;
+    max-width: calc(100% - 58px);
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 6px 8px;
+  }
+
+  #page-plan .map:not(.fullscreen) .maphead > div:first-child {
+    min-width: 0;
+  }
+
+  #page-plan .map:not(.fullscreen) .maphead > div + div {
+    display: none;
+  }
+}
+
+@media (min-width: 701px) {
+  .map-fullscreen-trigger {
+    display: none;
+  }
+}
+
+/* ---------- Fullscreen map ---------- */
+/* The page entrance animation leaves a transform on .wrap, which becomes the
+   containing block for position:fixed. Clear it while the map is fullscreen. */
+#page-plan:has(.map.fullscreen) > .wrap {
+  animation: none !important;
+  transform: none !important;
+}
+
+@keyframes rb-fullscreen-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#page-plan .map.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  animation: rb-fullscreen-in .18s ease both;
+  overscroll-behavior: contain;
+}
+
+.mobile-fullscreen-control { display: none !important; }
+
+@media (max-width: 700px) {
+  .map.fullscreen .fullscreen-exit {
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    left: auto;
+    z-index: 30;
+    width: 36px;
+    min-height: 36px;
+    padding: 8px;
+    justify-content: center;
+    border-radius: 13px;
+    border-radius: 13px;
+    box-shadow: 0 7px 20px rgba(23, 36, 43, .2);
+  }
+
+  .map.fullscreen .maphead {
+    top: calc(58px + env(safe-area-inset-top));
+    right: calc(96px + env(safe-area-inset-right));
+    left: calc(10px + env(safe-area-inset-left));
+    display: block;
+    max-width: none;
+    padding: 8px 10px;
+    overflow: hidden;
+  }
+
+  .map.fullscreen .maphead > div:first-child {
+    min-width: 0;
+  }
+
+  .map.fullscreen .maphead strong,
+  .map.fullscreen .maphead small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .map.fullscreen .maphead > div + div {
+    display: none;
+  }
+
+  .map.fullscreen .maphead small {
+    display: none;
+  }
+
+  .map.fullscreen .maptools {
+    top: calc(58px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .map.fullscreen .maptools button {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    justify-content: center;
+  }
+
+  .map.fullscreen .maptools .mobile-fullscreen-control {
+    display: inline-flex !important;
+  }
+
+  .map.fullscreen .maptools button[aria-expanded="true"] {
+    border-color: #9bc9b5;
+    color: #1d5b47;
+    background: #edf5f1;
+  }
+
+  .map.fullscreen .floating-routes {
+    top: calc(116px + env(safe-area-inset-top));
+    left: calc(10px + env(safe-area-inset-left));
+    z-index: 20;
+    width: min(300px, calc(100vw - 20px));
+    max-height: min(46dvh, 380px);
+    padding: 10px;
+    overflow-y: auto;
+    border-radius: 14px;
+    box-shadow: 0 14px 34px rgba(23, 36, 43, .22);
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .map.fullscreen .floating-routes:not(.open) {
+    display: none;
+  }
+
+  /* With no routes there is nothing useful to choose. Let the map use this
+     space instead of showing an empty panel over the map. */
+  .map.fullscreen .floating-routes:has(.route-empty) {
+    display: none;
+  }
+
+  .map.fullscreen:has(.floating-routes .route-empty) .maphead {
+    display: none;
+  }
+
+  .map.fullscreen .maphead {
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(58px + env(safe-area-inset-right));
+    left: calc(10px + env(safe-area-inset-left));
+    width: auto;
+    max-width: none;
+    padding: 7px 10px;
+    border-radius: 12px;
+  }
+
+  .map.fullscreen .maphead > div:first-child { min-width: 0; }
+  .map.fullscreen .maphead strong { font-size: 12px; }
+  .map.fullscreen .maphead small { font-size: 10px; }
+
+  .map.fullscreen .legend.weather-legend {
+    display: none;
+  }
+
+  .map.fullscreen .timeline {
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: calc(10px + env(safe-area-inset-left));
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+
+  .map.fullscreen .timeline:not(.mobile-open) {
+    display: none;
+  }
+
+  .map.fullscreen .maplibregl-ctrl-bottom-left,
+  .map.fullscreen .maplibregl-ctrl-bottom-right {
+    bottom: calc(190px + env(safe-area-inset-bottom));
+  }
+
+  /* Keep attribution anchored to the bottom edge even when forecast controls
+     reserve space above it. */
+  .map.fullscreen .maplibregl-ctrl-bottom-right {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .map .timeline {
+    padding: 8px 9px;
+    gap: 5px;
+  }
+
+  .map .timeline .slider-controls {
+    gap: 5px;
+  }
+
+  .map .timeline .slider-controls button svg {
+    display: none;
+  }
+
+  .map .timeline .slider-controls input[type="range"] {
+    min-width: 0;
+    height: 24px;
+    margin: 3px 0;
+    -webkit-appearance: none;
+    appearance: none;
+    accent-color: #287553;
+    cursor: none !important;
+  }
+
+  .map .timeline .slider-controls input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: #d8e0e3;
+  }
+
+  .map .timeline .slider-controls input[type="range"]::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    -webkit-appearance: none;
+    appearance: none;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #287553;
+    box-shadow: 0 1px 4px rgba(23, 36, 43, .28);
+    cursor: none !important;
+  }
+
+  .map .timeline .slider-controls input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: #d8e0e3;
+  }
+
+  .map .timeline .slider-controls input[type="range"]::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #287553;
+    box-shadow: 0 1px 4px rgba(23, 36, 43, .28);
+    cursor: none !important;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 560px) {
+  #page-plan .map.fullscreen .legend.weather-legend {
+    display: none;
+  }
+
+  #page-plan .map.fullscreen .floating-routes {
+    top: calc(108px + env(safe-area-inset-top));
+    max-height: 24dvh;
+  }
+
+  #page-plan .map.fullscreen .maplibregl-ctrl-bottom-left,
+  #page-plan .map.fullscreen .maplibregl-ctrl-bottom-right {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #page-plan .left > .form,
+  #page-plan .grid > .map:not(.fullscreen),
+  #page-plan .left > .routebox,
+  .planner-header .workspace-menu.open .app-menu-item,
+  #page-plan .map.fullscreen {
+    animation: none !important;
+  }
+}
